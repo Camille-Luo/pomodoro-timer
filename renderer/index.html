@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  番茄钟 - 主界面
+  使用 Electron 渲染进程运行，深色主题。
+  包含：计时器、模式切换、任务管理、自定义设置四大模块。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>番茄钟</title>
+  <!-- 样式表 -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== 自定义标题栏 ========== -->
+  <!-- 无边框窗口的拖拽区域，包含最小化和关闭按钮 -->
+  <div class="title-bar">
+    <span class="title-text">🍅 番茄钟</span>
+    <div class="title-controls">
+      <button class="title-btn" id="btn-minimize">─</button>
+      <button class="title-btn" id="btn-close">✕</button>
+    </div>
+  </div>
+
+  <!-- ========== 模式选择 ========== -->
+  <!-- 番茄工作法三种模式：专注 / 短休息 / 长休息 -->
+  <div class="mode-selector">
+    <button class="mode-btn active" data-mode="pomodoro">专注</button>
+    <button class="mode-btn" data-mode="shortBreak">短休</button>
+    <button class="mode-btn" data-mode="longBreak">长休</button>
+  </div>
+
+  <!-- ========== 计时器显示 ========== -->
+  <!-- SVG 圆环进度条 + 中央倒计时数字 -->
+  <div class="timer-display">
+    <svg class="progress-ring" viewBox="0 0 220 220">
+      <!-- 圆环背景 -->
+      <circle class="ring-bg" cx="110" cy="110" r="100" />
+      <!-- 进度圆环（通过 stroke-dashoffset 动态控制进度） -->
+      <circle class="ring-progress" cx="110" cy="110" r="100" />
+    </svg>
+    <!-- 倒计时文字：MM:SS 格式 -->
+    <div class="timer-text">
+      <span id="timer-minutes">25</span><span>:</span><span id="timer-seconds">00</span>
+    </div>
+  </div>
+
+  <!-- ========== 控制按钮 ========== -->
+  <!-- 开始/暂停 和 重置 操作 -->
+  <div class="controls">
+    <button class="control-btn primary" id="btn-start">开始</button>
+    <button class="control-btn" id="btn-reset">重置</button>
+  </div>
+
+  <!-- ========== 任务列表 ========== -->
+  <!-- 可添加/勾选/删除任务，数据自动保存到 localStorage -->
+  <div class="task-section">
+    <div class="task-header">
+      <h3>📋 任务列表</h3>
+      <!-- 已完成番茄计数 -->
+      <span id="pomodoro-count">🍅 × 0</span>
+    </div>
+    <!-- 添加任务输入行 -->
+    <div class="task-input-row">
+      <input type="text" id="task-input" placeholder="添加新任务..." />
+      <button id="btn-add-task">＋</button>
+    </div>
+    <!-- 任务列表容器 -->
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- ========== 设置面板 ========== -->
+  <!-- 自定义各模式的时长（点击右下齿轮按钮展开） -->
+  <div class="settings-panel" id="settings-panel">
+    <div class="settings-row">
+      <label>专注时间</label>
+      <input type="number" id="set-pomodoro" value="25" min="1" max="60" /> 分钟
+    </div>
+    <div class="settings-row">
+      <label>短休息</label>
+      <input type="number" id="set-short" value="5" min="1" max="30" /> 分钟
+    </div>
+    <div class="settings-row">
+      <label>长休息</label>
+      <input type="number" id="set-long" value="15" min="1" max="60" /> 分钟
+    </div>
+    <button class="control-btn primary" id="btn-save-settings">保存</button>
+  </div>
+
+  <!-- 主逻辑脚本 -->
+  <script src="app.js"></script>
+</body>
+</html>

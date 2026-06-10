@@ -1,0 +1,312 @@
+/*
+ * 番茄钟 - 全局样式
+ * 深色主题，统一使用 #1a1a2e 背景和 #e0e0e0 文字。
+ * 为每种模式（专注/短休/长休）定义了不同的强调色。
+ */
+
+/* ====== 全局重置 ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 页面基础：深色背景，防止文本选中 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  user-select: none;         /* 禁止选中文本，桌面应用更自然 */
+  overflow: hidden;          /* 隐藏滚动条 */
+  height: 100vh;
+}
+
+/* ====== 自定义标题栏 ====== */
+.title-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  background: #16213e;
+  -webkit-app-region: drag;  /* 允许拖拽移动窗口 */
+}
+.title-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a0aec0;
+}
+.title-controls {
+  -webkit-app-region: no-drag;  /* 按钮区域不受拖拽影响 */
+  display: flex;
+  gap: 4px;
+}
+/* 标题栏按钮：最小化、关闭 */
+.title-btn {
+  background: none;
+  border: none;
+  color: #718096;
+  font-size: 14px;
+  width: 28px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 24px;
+  text-align: center;
+}
+.title-btn:hover { background: rgba(255,255,255,0.1); color: #e0e0e0; }
+#btn-close:hover { background: #e53e3e; color: #fff; }  /* 关闭按钮悬停变红 */
+
+/* ====== 模式选择按钮组 ====== */
+.mode-selector {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 16px 0;
+}
+.mode-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid transparent;
+  color: #a0aec0;
+  padding: 8px 20px;
+  border-radius: 20px;       /* 胶囊形按钮 */
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: #e0e0e0;
+}
+/* 当前选中状态，每种模式不同颜色 */
+.mode-btn.active {
+  background: #e53e3e;       /* 专注模式 - 红色 */
+  color: #fff;
+  border-color: #e53e3e;
+}
+.mode-btn[data-mode="shortBreak"].active {
+  background: #38a169;       /* 短休息 - 绿色 */
+  border-color: #38a169;
+}
+.mode-btn[data-mode="longBreak"].active {
+  background: #3182ce;       /* 长休息 - 蓝色 */
+  border-color: #3182ce;
+}
+
+/* ====== SVG 计时器圆环 ====== */
+.timer-display {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 24px auto 0;
+}
+.progress-ring { width: 100%; height: 100%; transform: rotate(-90deg); }  /* 从顶部开始绘制 */
+.ring-bg {
+  fill: none;
+  stroke: rgba(255,255,255,0.08);  /* 半透明背景环 */
+  stroke-width: 6;
+}
+.ring-progress {
+  fill: none;
+  stroke: #e53e3e;            /* 默认专注模式红色 */
+  stroke-width: 6;
+  stroke-linecap: round;      /* 圆角端点 */
+  stroke-dasharray: 628.32;   /* 圆周长 = 2 * π * 100 */
+  stroke-dashoffset: 0;       /* 动态控制显示比例 */
+  transition: stroke-dashoffset 0.3s, stroke 0.3s;
+}
+/* 模式切换时进度环颜色自动变化 */
+.mode-selector[data-active="shortBreak"] ~ .timer-display .ring-progress { stroke: #38a169; }
+.mode-selector[data-active="longBreak"] ~ .timer-display .ring-progress { stroke: #3182ce; }
+
+/* 中央倒计时数字 */
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 58px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #f7fafc;
+}
+
+/* ====== 操作按钮 ====== */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.control-btn {
+  padding: 10px 36px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  color: #e0e0e0;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.control-btn:hover { background: rgba(255,255,255,0.12); }
+.control-btn.primary {
+  background: #e53e3e;       /* 主要按钮红色 */
+  border-color: #e53e3e;
+  color: #fff;
+}
+.control-btn.primary:hover { background: #c53030; }
+.control-btn.primary.running {
+  background: #d69e2e;       /* 运行中变为黄色 */
+  border-color: #d69e2e;
+}
+.control-btn.primary.running:hover { background: #b7791f; }
+
+/* ====== 任务列表 ====== */
+.task-section {
+  margin: 20px 20px 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 14px;
+}
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.task-header h3 { font-size: 14px; font-weight: 600; color: #a0aec0; }
+#pomodoro-count { font-size: 13px; color: #e53e3e; }
+
+/* 任务输入行 */
+.task-input-row {
+  display: flex;
+  gap: 6px;
+}
+#task-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #e0e0e0;
+  font-size: 13px;
+  outline: none;
+}
+#task-input::placeholder { color: #4a5568; }
+#task-input:focus { border-color: #e53e3e; }
+
+#btn-add-task {
+  width: 34px;
+  background: #e53e3e;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+#btn-add-task:hover { background: #c53030; }
+
+/* 任务列表滚动 */
+#task-list {
+  list-style: none;
+  margin-top: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+#task-list::-webkit-scrollbar { width: 4px; }
+#task-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+/* 单个任务项 */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.task-item:last-child { border-bottom: none; }
+
+/* 自定义复选框 */
+.task-item .checkbox {
+  width: 16px; height: 16px;
+  border: 2px solid #4a5568;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-size: 10px;
+  color: transparent;
+}
+.task-item .checkbox.done {
+  background: #38a169;       /* 完成状态变绿 */
+  border-color: #38a169;
+  color: #fff;
+}
+.task-item .task-text { flex: 1; }
+.task-item .task-text.done { text-decoration: line-through; color: #4a5568; }  /* 完成文字加删除线 */
+
+/* 删除按钮（悬停显示） */
+.task-item .delete-btn {
+  background: none;
+  border: none;
+  color: #4a5568;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.task-item:hover .delete-btn { opacity: 1; }
+.task-item .delete-btn:hover { color: #e53e3e; }
+
+/* ====== 设置面板 ====== */
+.settings-panel {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: #16213e;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: none;              /* 默认隐藏 */
+  flex-direction: column;
+  gap: 10px;
+}
+.settings-panel.open { display: flex; }  /* 展开显示 */
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.settings-row label { width: 80px; color: #a0aec0; }
+.settings-row input {
+  width: 60px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  padding: 4px 8px;
+  color: #e0e0e0;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+}
+.settings-row input:focus { border-color: #e53e3e; }
+.settings-panel .control-btn { margin-top: 4px; }
+
+/* ====== 设置齿轮按钮 ====== */
+#btn-settings {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: none;
+  border: none;
+  color: #4a5568;
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+#btn-settings:hover { color: #a0aec0; }
